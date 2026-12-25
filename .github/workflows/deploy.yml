@@ -1,0 +1,41 @@
+name: Deploy to Screeps
+
+on:
+  push:
+    branches: [main]
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm run build
+      - name: Upload to Screeps
+        env:
+          SCREEPS_TOKEN: ${{ secrets.SCREEPS_TOKEN }}
+        run: |
+          node -e '
+            const fs = require("fs");
+            const code = fs.readFileSync("dist/main.js", "utf8");
+            fetch("https://screeps.com/api/user/code", {
+              method: "POST",
+              headers: {
+                "Content-Type": "application/json",
+                "X-Token": process.env.SCREEPS_TOKEN
+              },
+              body: JSON.stringify({
+                branch: "default",
+                modules: { main: code }
+              })
+            }).then(async r => {
+              const text = await r.text();
+              console.log(r.status, text);
+              if (!r.ok) process.exit(1);
+            });
+          '
