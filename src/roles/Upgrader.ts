@@ -1,29 +1,17 @@
-export class Upgrader {
-    private creep: Creep;
+import { BaseRole } from "./BaseRole";
 
-    constructor(creep: Creep) {
-        this.creep = creep;
+export class Upgrader extends BaseRole {
+  constructor(creep: Creep) {
+    super(creep);
+  }
+  protected work(): void {
+    const controller = this.creep.room.controller;
+    if (controller) {
+      if (this.creep.upgradeController(controller) === ERR_NOT_IN_RANGE) {
+        this.creep.moveTo(controller, {
+          visualizePathStyle: { stroke: "#ffffff" },
+        });
+      }
     }
-    run(): void {
-        const controller = this.creep.room.controller;
-        if (this.creep.store.getFreeCapacity() > 0) {
-            const source = this.creep.pos.findClosestByPath(FIND_SOURCES);
-            if (source) {
-                if (this.creep.harvest(source) === ERR_NOT_IN_RANGE) {
-                    this.creep.moveTo(source, {
-                        visualizePathStyle: { stroke: "#ffaa00" },
-                    });
-                }
-            }
-        } else {
-            if (controller) {
-                if (this.creep.upgradeController(controller) === ERR_NOT_IN_RANGE) {
-                    this.creep.moveTo(controller, {
-                        visualizePathStyle: { stroke: "#ffffff" },
-                    });
-                }
-            }
-        }
-    }
+  }
 }
-
